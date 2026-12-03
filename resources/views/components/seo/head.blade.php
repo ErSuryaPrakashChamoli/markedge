@@ -1,16 +1,21 @@
 {{-- Head metadata from a resolved PageMeta (architecture §15.4). Every value is escaped; JSON-LD is emitted only when a graph exists. --}}
 @props(['meta' => null])
 @inject('metaResolver', 'App\Seo\MetaResolver')
+@inject('settings', 'App\Services\Cms\Settings')
 @php
     /** @var \App\Seo\PageMeta $meta */
     $meta ??= $metaResolver->default();
     $siteName = config('app.name');
+    $googleSiteVerification = $settings->googleSiteVerification();
 @endphp
 <title>{{ $meta->title }}</title>
 @if (filled($meta->description))
     <meta name="description" content="{{ $meta->description }}">
 @endif
 <meta name="robots" content="{{ $meta->robots }}">
+@if ($googleSiteVerification)
+    <meta name="google-site-verification" content="{{ $googleSiteVerification }}">
+@endif
 @if ($meta->canonical)
     <link rel="canonical" href="{{ $meta->canonical }}">
 @endif

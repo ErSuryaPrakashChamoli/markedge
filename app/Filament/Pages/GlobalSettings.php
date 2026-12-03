@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\Cta;
 use App\Models\Setting;
 use App\Services\Cms\GoogleMap;
+use App\Services\Cms\GoogleSiteVerification;
 use App\Services\Cms\Settings;
 use BackedEnum;
 use Closure;
@@ -150,7 +151,16 @@ class GlobalSettings extends Page
                         TextInput::make('tracking__ga4_measurement_id')->label('GA4 measurement ID')->placeholder('G-XXXXXXXXXX')->regex('/^G-[A-Z0-9]+$/')->maxLength(20),
                         TextInput::make('tracking__meta_pixel_id')->label('Meta Pixel ID')->numeric()->maxLength(30),
                         TextInput::make('tracking__linkedin_partner_id')->label('LinkedIn Insight partner ID')->numeric()->maxLength(30),
-                        TextInput::make('tracking__google_site_verification')->label('Google Search Console verification')->maxLength(120),
+                        TextInput::make('tracking__google_site_verification')->label('Google Search Console verification')->maxLength(255)
+                            ->placeholder('<meta name="google-site-verification" content="..." />')
+                            ->helperText('In Search Console choose the "HTML tag" method, copy the tag and paste it here. The code on its own also works. Clear the field to remove the tag from the website.')
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                if (filled($value) && GoogleSiteVerification::code($value) === null) {
+                                    $fail('Paste the HTML tag from Google Search Console, or just the code inside content="...".');
+                                }
+                            })
+                            ->dehydrateStateUsing(fn (?string $state): ?string => GoogleSiteVerification::code($state))
+                            ->columnSpanFull(),
                     ])->columns(2),
                 ]),
                 Tab::make('CTAs')->icon(Heroicon::OutlinedCursorArrowRays)->schema([

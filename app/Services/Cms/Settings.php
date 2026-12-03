@@ -76,6 +76,14 @@ class Settings
     }
 
     /**
+     * Google Search Console ownership code for the head; null leaves the tag out.
+     */
+    public function googleSiteVerification(): ?string
+    {
+        return GoogleSiteVerification::code($this->get('tracking.google_site_verification'));
+    }
+
+    /**
      * Google Maps embed for the contact section: pasted embed code wins, then the map location,
      * then the postal address. Null hides the map.
      */

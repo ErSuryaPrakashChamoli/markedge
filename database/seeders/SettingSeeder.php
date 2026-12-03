@@ -43,7 +43,7 @@ class SettingSeeder extends Seeder
                 'tracking.ga4_measurement_id' => [null, 'text'],
                 'tracking.meta_pixel_id' => [null, 'text'],
                 'tracking.linkedin_partner_id' => [null, 'text'],
-                'tracking.google_site_verification' => [null, 'text'],
+                'tracking.google_site_verification' => ['67fd6kkIJHtWFICG09dxps4Ra5aqfJ3ah5rD0wmq6L8', 'text'],
             ],
             'cta' => [
                 'cta.header' => ['talk-to-us', 'text'],
