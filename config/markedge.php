@@ -201,6 +201,17 @@ return [
             'https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.google.com',
             'https://www.instagram.com', 'https://www.linkedin.com', 'https://www.facebook.com', 'https://www.tiktok.com',
         ],
+        // Added per directive only while a Google Tag Manager container is set (Global Settings → Tracking):
+        // the container, its preview mode, and Google Analytics through it, as Google's CSP guide lists them.
+        // Tags for other vendors added in Tag Manager need their own origins here.
+        'tag_manager_sources' => [
+            'script-src' => ['https://www.googletagmanager.com', 'https://tagmanager.google.com'],
+            'style-src' => ['https://www.googletagmanager.com', 'https://tagmanager.google.com', 'https://fonts.googleapis.com'],
+            'img-src' => ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://ssl.gstatic.com', 'https://www.gstatic.com'],
+            'font-src' => ['https://fonts.gstatic.com'],
+            'connect-src' => ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.google.com'],
+            'frame-src' => ['https://www.googletagmanager.com'],
+        ],
     ],
 
     'rate_limits' => [

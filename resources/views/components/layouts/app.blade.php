@@ -39,6 +39,10 @@
     <x-seo.head :meta="$meta" />
     {{ $head ?? '' }}
     @stack('head')
+    {{-- After the page's own dataLayer pushes (landing pages), so they are ready when the container starts. Never on drafts. --}}
+    @unless ($preview)
+        <x-layout.google-tag-manager />
+    @endunless
     @fonts
     @php
         // Livewire (and its bundled Alpine) is only shipped when the page actually rendered a
@@ -60,6 +64,9 @@
     @endif
 </head>
 <body {{ $attributes->merge(['class' => 'flex min-h-full flex-col bg-canvas text-fg '.$bodyClass]) }} data-motion="{{ $motion }}" @if ($preview) data-preview @endif>
+    @unless ($preview)
+        <x-layout.google-tag-manager noscript />
+    @endunless
     <x-layout.skip-link />
     <div class="scroll-progress" aria-hidden="true"></div>
     @if ($preview)

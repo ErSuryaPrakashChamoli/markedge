@@ -6,6 +6,7 @@ use App\Models\Cta;
 use App\Models\Setting;
 use App\Services\Cms\GoogleMap;
 use App\Services\Cms\GoogleSiteVerification;
+use App\Services\Cms\GoogleTagManager;
 use App\Services\Cms\Settings;
 use BackedEnum;
 use Closure;
@@ -146,11 +147,17 @@ class GlobalSettings extends Page
                     Toggle::make('schema__local_business_enabled')->label('Emit LocalBusiness schema (only when the address and phone are complete)')->inline(false)->columnSpanFull(),
                 ])->columns(2),
                 Tab::make('Tracking')->icon(Heroicon::OutlinedPresentationChartLine)->visible(fn (): bool => Gate::allows('settings.update'))->schema([
-                    Section::make()->description('Public identifiers only. API secrets and server keys stay in the environment file.')->schema([
-                        TextInput::make('tracking__gtm_container_id')->label('Google Tag Manager container')->placeholder('GTM-XXXXXXX')->regex('/^GTM-[A-Z0-9]+$/')->maxLength(20),
-                        TextInput::make('tracking__ga4_measurement_id')->label('GA4 measurement ID')->placeholder('G-XXXXXXXXXX')->regex('/^G-[A-Z0-9]+$/')->maxLength(20),
-                        TextInput::make('tracking__meta_pixel_id')->label('Meta Pixel ID')->numeric()->maxLength(30),
-                        TextInput::make('tracking__linkedin_partner_id')->label('LinkedIn Insight partner ID')->numeric()->maxLength(30),
+                    Section::make('Google Tag Manager')->description('Loads on every public page of the website. Changes go live as soon as you save.')->schema([
+                        Textarea::make('tracking__gtm_container_id')->label('Google Tag Manager')->placeholder('GTM-XXXXXXX')->rows(3)->maxLength(3000)
+                            ->helperText('Enter the container ID from Tag Manager, or paste the install code Google gives you: only the container ID is kept. Clear the field to remove Tag Manager from the website.')
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                if (filled($value) && GoogleTagManager::containerId($value) === null) {
+                                    $fail('Enter a Tag Manager container ID such as GTM-XXXXXXX, or paste the Tag Manager install code. A Google Analytics ID (G-…) is not a container.');
+                                }
+                            })
+                            ->dehydrateStateUsing(fn (?string $state): ?string => GoogleTagManager::containerId($state)),
+                    ]),
+                    Section::make('Google Search Console')->schema([
                         TextInput::make('tracking__google_site_verification')->label('Google Search Console verification')->maxLength(255)
                             ->placeholder('<meta name="google-site-verification" content="..." />')
                             ->helperText('In Search Console choose the "HTML tag" method, copy the tag and paste it here. The code on its own also works. Clear the field to remove the tag from the website.')
@@ -159,8 +166,12 @@ class GlobalSettings extends Page
                                     $fail('Paste the HTML tag from Google Search Console, or just the code inside content="...".');
                                 }
                             })
-                            ->dehydrateStateUsing(fn (?string $state): ?string => GoogleSiteVerification::code($state))
-                            ->columnSpanFull(),
+                            ->dehydrateStateUsing(fn (?string $state): ?string => GoogleSiteVerification::code($state)),
+                    ]),
+                    Section::make('Analytics and ad pixels')->description('Public identifiers only. API secrets and server keys stay in the environment file.')->schema([
+                        TextInput::make('tracking__ga4_measurement_id')->label('GA4 measurement ID')->placeholder('G-XXXXXXXXXX')->regex('/^G-[A-Z0-9]+$/')->maxLength(20),
+                        TextInput::make('tracking__meta_pixel_id')->label('Meta Pixel ID')->numeric()->maxLength(30),
+                        TextInput::make('tracking__linkedin_partner_id')->label('LinkedIn Insight partner ID')->numeric()->maxLength(30),
                     ])->columns(2),
                 ]),
                 Tab::make('CTAs')->icon(Heroicon::OutlinedCursorArrowRays)->schema([

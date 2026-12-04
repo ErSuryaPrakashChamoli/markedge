@@ -39,7 +39,7 @@ class SettingSeeder extends Seeder
                 'schema.local_business_enabled' => [false, 'boolean'],
             ],
             'tracking' => [
-                'tracking.gtm_container_id' => [null, 'text'],
+                'tracking.gtm_container_id' => ['GTM-PRHV6W78', 'text'],
                 'tracking.ga4_measurement_id' => [null, 'text'],
                 'tracking.meta_pixel_id' => [null, 'text'],
                 'tracking.linkedin_partner_id' => [null, 'text'],

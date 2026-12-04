@@ -76,6 +76,14 @@ class Settings
     }
 
     /**
+     * Google Tag Manager container ID for every public page; null leaves the container out.
+     */
+    public function googleTagManagerId(): ?string
+    {
+        return GoogleTagManager::containerId($this->get('tracking.gtm_container_id'));
+    }
+
+    /**
      * Google Search Console ownership code for the head; null leaves the tag out.
      */
     public function googleSiteVerification(): ?string

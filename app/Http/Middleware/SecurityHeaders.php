@@ -2,18 +2,21 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Cms\Settings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Application-level security headers (Phase 10 §24) and cache-control discipline (§10).
  *
  * - Every response: nosniff, referrer policy, frame protection, permissions policy, HSTS (opt-in).
  * - Public site: nonce-based Content-Security-Policy. Vite and Livewire pick the nonce up
- *   automatically; Alpine evaluates attribute expressions itself and needs 'unsafe-eval'.
+ *   automatically; Alpine evaluates attribute expressions itself and needs 'unsafe-eval'. Google Tag
+ *   Manager's origins join the policy only while a container is set in Global Settings.
  * - Admin, Livewire and preview surfaces: no CSP (Filament ships inline scripts) and never cacheable.
  */
 class SecurityHeaders
@@ -58,29 +61,50 @@ class SecurityHeaders
 
     protected function policy(string $nonce, Request $request): string
     {
-        $media = implode(' ', array_merge(["'self'", 'data:', 'blob:'], (array) config('markedge.security.media_origins', [])));
-        $frames = implode(' ', (array) config('markedge.security.frame_origins', []));
+        $media = array_merge(["'self'", 'data:', 'blob:'], (array) config('markedge.security.media_origins', []));
 
-        $directives = [
-            "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval'",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src {$media}",
-            "media-src {$media}",
-            "font-src 'self' data:",
-            "connect-src 'self'",
-            "frame-src {$frames}",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'self'",
+        /** @var array<string, list<string>> $sources */
+        $sources = [
+            'default-src' => ["'self'"],
+            'script-src' => ["'self'", "'nonce-{$nonce}'", "'unsafe-eval'"],
+            'style-src' => ["'self'", "'unsafe-inline'"],
+            'img-src' => $media,
+            'media-src' => $media,
+            'font-src' => ["'self'", 'data:'],
+            'connect-src' => ["'self'"],
+            'frame-src' => (array) config('markedge.security.frame_origins', []),
+            'object-src' => ["'none'"],
+            'base-uri' => ["'self'"],
+            'form-action' => ["'self'"],
+            'frame-ancestors' => ["'self'"],
         ];
+
+        if ($this->tagManagerEnabled()) {
+            foreach ((array) config('markedge.security.tag_manager_sources', []) as $directive => $origins) {
+                $sources[$directive] = array_values(array_unique(array_merge($sources[$directive] ?? [], (array) $origins)));
+            }
+        }
+
+        $directives = array_map(fn (string $directive, array $origins): string => trim($directive.' '.implode(' ', $origins)), array_keys($sources), $sources);
 
         if ($request->isSecure()) {
             $directives[] = 'upgrade-insecure-requests';
         }
 
         return implode('; ', $directives);
+    }
+
+    /**
+     * Whether a Google Tag Manager container is set. False when the settings cannot be read, so error
+     * pages that render without the database still get their headers.
+     */
+    protected function tagManagerEnabled(): bool
+    {
+        try {
+            return app(Settings::class)->googleTagManagerId() !== null;
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     protected function isPrivate(Request $request): bool
