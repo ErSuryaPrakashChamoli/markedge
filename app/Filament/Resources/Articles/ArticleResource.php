@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Articles;
 
 use App\Cms\Blocks\Fields;
 use App\Enums\ArticleType;
+use App\Enums\BannerButtonPosition;
 use App\Filament\RelationManagers\FaqsRelationManager;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\EditArticle;
@@ -77,6 +78,9 @@ class ArticleResource extends Resource
                             Fields::ctaLabel('banner_button_label')->requiredWith('banner_button_url'),
                             Fields::link('banner_button_url', 'Button URL')->requiredWith('banner_button_label')
                                 ->helperText('A site path such as /contact or a full https:// URL. External URLs open in a new tab.'),
+                            Select::make('banner_button_position')->label('Button position')->options(BannerButtonPosition::class)
+                                ->default(BannerButtonPosition::BottomLeft->value)->required()->native(false)
+                                ->helperText('Where the button sits inside the banner. On phones, right-hand positions drop below the text.'),
                         ])->columns(2)->collapsible(),
                 ]),
                 Tab::make('Classification')->icon(Heroicon::OutlinedTag)->schema([
