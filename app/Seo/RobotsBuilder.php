@@ -2,31 +2,59 @@
 
 namespace App\Seo;
 
+use App\Services\Cms\Settings;
+
 /**
- * robots.txt from configuration only. CMS content never reaches this file.
+ * robots.txt: the file saved in the admin (SEO → Robots.txt), or the built-in default while none is saved.
+ * An environment that is not indexable always closes the whole site, whatever the admin saved. No other
+ * CMS content reaches this file.
  */
 class RobotsBuilder
 {
+    public const string SETTING_KEY = 'seo.robots_txt';
+
     /** @var array<int, string> */
     public const array PRIVATE_PATHS = ['/admin', '/preview', '/livewire', '/styleguide', '/go', '/up', '/health'];
 
-    public function __construct(private readonly IndexabilityResolver $urls) {}
+    public function __construct(
+        private readonly IndexabilityResolver $urls,
+        private readonly Settings $settings,
+    ) {}
 
     public function build(): string
     {
+        if (! config('markedge.seo.indexable')) {
+            return "User-agent: *\nDisallow: /\n";
+        }
+
+        return $this->customFile() ?? $this->defaultFile();
+    }
+
+    /**
+     * The file saved in the admin; null while the site serves the default.
+     */
+    public function customFile(): ?string
+    {
+        $saved = $this->settings->get(self::SETTING_KEY);
+        $text = is_string($saved) ? RobotsTxt::normalize($saved) : '';
+
+        return $text !== '' ? $text : null;
+    }
+
+    /**
+     * The built-in file for an indexable site: private routes closed, everything else open, sitemap linked.
+     */
+    public function defaultFile(): string
+    {
         $lines = ['User-agent: *'];
 
-        if (config('markedge.seo.indexable')) {
-            foreach (self::PRIVATE_PATHS as $path) {
-                $lines[] = "Disallow: {$path}";
-            }
-
-            $lines[] = 'Allow: /';
-            $lines[] = '';
-            $lines[] = 'Sitemap: '.$this->urls->absolute('/sitemap.xml');
-        } else {
-            $lines[] = 'Disallow: /';
+        foreach (self::PRIVATE_PATHS as $path) {
+            $lines[] = "Disallow: {$path}";
         }
+
+        $lines[] = 'Allow: /';
+        $lines[] = '';
+        $lines[] = 'Sitemap: '.$this->urls->absolute('/sitemap.xml');
 
         return implode("\n", $lines)."\n";
     }

@@ -34,6 +34,8 @@ class SettingSeeder extends Seeder
                 'seo.default_description' => ['[PLACEHOLDER: default meta description]', 'textarea'],
                 'seo.canonical_host' => [null, 'url'],
                 'seo.twitter_handle' => [null, 'text'],
+                // Null serves the built-in robots.txt until one is saved under SEO → Robots.txt.
+                'seo.robots_txt' => [null, 'textarea'],
             ],
             'schema' => [
                 'schema.local_business_enabled' => [false, 'boolean'],
