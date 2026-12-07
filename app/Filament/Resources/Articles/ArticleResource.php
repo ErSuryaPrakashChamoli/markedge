@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles;
 
+use App\Cms\Blocks\Fields;
 use App\Enums\ArticleType;
 use App\Filament\RelationManagers\FaqsRelationManager;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
@@ -70,6 +71,13 @@ class ArticleResource extends Resource
                         RichTextEditor::make('body')->required(),
                         MediaFields::image('featured', 'Featured image')->columnSpanFull(),
                     ])->columns(2),
+                    Section::make('Banner button')
+                        ->description('Optional button shown in the article banner, under the title. Fill in both fields to show it; leave both empty to hide it.')
+                        ->schema([
+                            Fields::ctaLabel('banner_button_label')->requiredWith('banner_button_url'),
+                            Fields::link('banner_button_url', 'Button URL')->requiredWith('banner_button_label')
+                                ->helperText('A site path such as /contact or a full https:// URL. External URLs open in a new tab.'),
+                        ])->columns(2)->collapsible(),
                 ]),
                 Tab::make('Classification')->icon(Heroicon::OutlinedTag)->schema([
                     Section::make()->schema([

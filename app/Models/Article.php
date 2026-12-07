@@ -25,8 +25,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
-    'title', 'slug', 'type', 'excerpt', 'body', 'author_id', 'article_category_id', 'is_featured',
-    'cta_id', 'status', 'published_at',
+    'title', 'slug', 'type', 'excerpt', 'body', 'banner_button_label', 'banner_button_url', 'author_id',
+    'article_category_id', 'is_featured', 'cta_id', 'status', 'published_at',
 ])]
 class Article extends Model implements HasMedia
 {
@@ -67,6 +67,24 @@ class Article extends Model implements HasMedia
         $words = str_word_count(strip_tags($html));
 
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
+    }
+
+    /**
+     * The banner button only renders when the editor has filled in both its label and its URL.
+     */
+    public function hasBannerButton(): bool
+    {
+        return filled($this->banner_button_label) && filled($this->banner_button_url);
+    }
+
+    /**
+     * Full URLs pointing off-site open in a new tab; site paths stay in the same tab.
+     */
+    public function bannerButtonIsExternal(): bool
+    {
+        $url = (string) $this->banner_button_url;
+
+        return str_starts_with($url, 'http') && ! str_starts_with($url, url('/'));
     }
 
     public function registerMediaCollections(): void

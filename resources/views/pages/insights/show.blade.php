@@ -19,6 +19,12 @@
                     @if ($entity->updated_at && $entity->published_at && $entity->updated_at->gt($entity->published_at->addDay()))<span>Updated <time datetime="{{ $entity->updated_at->toDateString() }}">{{ $entity->updated_at->format('d F Y') }}</time></span>@endif
                     <span>{{ $entity->reading_time_minutes }} min read</span>
                 </div>
+                @if ($entity->hasBannerButton())
+                    @php $external = $entity->bannerButtonIsExternal(); @endphp
+                    <div class="mt-8">
+                        <x-ui.button :href="$entity->banner_button_url" size="lg" icon="heroicon-m-arrow-right" :target="$external ? '_blank' : null" :rel="$external ? 'noopener' : null">{{ $entity->banner_button_label }}</x-ui.button>
+                    </div>
+                @endif
             </div>
         </x-ui.section>
 
