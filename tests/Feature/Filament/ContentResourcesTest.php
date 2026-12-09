@@ -3,6 +3,7 @@
 use App\Enums\ProductStatus;
 use App\Filament\RelationManagers\FaqsRelationManager;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
+use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\ProductResource;
@@ -119,6 +120,21 @@ it('creates an article in review for a content manager and computes reading time
     expect($article)->not->toBeNull()
         ->and($article->reading_time_minutes)->toBe(3)
         ->and($article->status->value)->toBe('review');
+});
+
+it('shows the table of contents on a new article unless the editor switches it off', function () {
+    $article = Article::factory()->create();
+    $this->actingAs(adminUser('Content Manager'));
+
+    Livewire::test(CreateArticle::class)->assertFormSet(['show_table_of_contents' => true]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertFormSet(['show_table_of_contents' => true])
+        ->fillForm(['show_table_of_contents' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($article->refresh()->show_table_of_contents)->toBeFalse();
 });
 
 it('prevents a content manager from creating an article as published', function () {

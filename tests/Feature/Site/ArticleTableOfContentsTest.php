@@ -27,3 +27,15 @@ it('leaves the table of contents out of a short article', function () {
         ->assertDontSee('In this article')
         ->assertSee('<h2 id="only-section">Only section</h2>', false);
 });
+
+it('leaves the table of contents out when the editor has switched it off', function () {
+    $article = Article::factory()->published()->create([
+        'show_table_of_contents' => false,
+        'body' => '<h2>First section</h2><p>Text</p><h2>Second section</h2><p>Text</p><h2>Third section</h2><p>Text</p>',
+    ]);
+
+    $this->get('/insights/'.$article->slug)
+        ->assertOk()
+        ->assertDontSee('In this article')
+        ->assertSee('<h2 id="first-section">First section</h2>', false);
+});

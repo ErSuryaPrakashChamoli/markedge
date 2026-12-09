@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Articles;
 
 use App\Cms\Blocks\Fields;
+use App\Cms\TableOfContents;
 use App\Enums\ArticleType;
 use App\Enums\BannerButtonPosition;
 use App\Filament\RelationManagers\FaqsRelationManager;
@@ -31,6 +32,7 @@ use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -70,6 +72,8 @@ class ArticleResource extends Resource
                         Placeholder::make('reading_time')->label('Reading time')->content(fn (?Article $record): string => $record ? "{$record->reading_time_minutes} min (calculated from the body)" : 'Calculated on save'),
                         Textarea::make('excerpt')->required()->rows(3)->maxLength(500)->columnSpanFull(),
                         RichTextEditor::make('body')->required(),
+                        Toggle::make('show_table_of_contents')->label('Show table of contents')->default(true)->inline(false)->columnSpanFull()
+                            ->helperText('Lists the body\'s H2 and H3 headings as links: above the body, or beside it on wide screens. Only shown when the body has at least '.TableOfContents::MIN_ENTRIES.' headings.'),
                         MediaFields::image('featured', 'Featured image')->columnSpanFull(),
                     ])->columns(2),
                     Section::make('Banner button')

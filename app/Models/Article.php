@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
-    'title', 'slug', 'type', 'excerpt', 'body', 'banner_button_label', 'banner_button_url', 'banner_button_position',
+    'title', 'slug', 'type', 'excerpt', 'body', 'show_table_of_contents', 'banner_button_label', 'banner_button_url', 'banner_button_position',
     'author_id', 'article_category_id', 'is_featured', 'cta_id', 'status', 'published_at',
 ])]
 class Article extends Model implements HasMedia
@@ -38,7 +38,7 @@ class Article extends Model implements HasMedia
     public const int WORDS_PER_MINUTE = 200;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['type' => 'blog', 'banner_button_position' => 'bottom_left'];
+    protected $attributes = ['type' => 'blog', 'show_table_of_contents' => true, 'banner_button_position' => 'bottom_left'];
 
     /** @var array<int, string> */
     protected array $activityLogAttributes = ['title', 'slug', 'type', 'status', 'published_at', 'author_id', 'article_category_id', 'is_featured'];
@@ -55,6 +55,7 @@ class Article extends Model implements HasMedia
         return [
             'type' => ArticleType::class,
             'banner_button_position' => BannerButtonPosition::class,
+            'show_table_of_contents' => 'boolean',
             'is_featured' => 'boolean',
         ];
     }

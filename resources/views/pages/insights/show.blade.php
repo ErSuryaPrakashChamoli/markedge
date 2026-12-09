@@ -7,7 +7,7 @@
     $avatar = $entity->author?->getFirstMedia('avatar');
     $buttonAt = $entity->hasBannerButton() ? $entity->banner_button_position : null;
     $toc = TableOfContents::fromHtml(app(RichTextSanitizer::class)->sanitize($entity->body));
-    $showToc = $toc->isWorthShowing();
+    $showToc = $entity->show_table_of_contents && $toc->isWorthShowing();
 @endphp
 <x-layouts.app :meta="$meta" :preview="$preview">
     <article>
