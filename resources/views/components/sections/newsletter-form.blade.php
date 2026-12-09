@@ -15,7 +15,8 @@
     $successMessage = $settings->get('newsletter.success_message', 'Thanks for subscribing. Look out for the next issue in your inbox.');
     $anchor = 'newsletter-'.$placement;
     $submittedHere = old('placement') === $placement;
-    $bag = $errors->getBag('newsletter');
+    // Pages served outside the web middleware (an error page for /storage/...) have no shared error bag.
+    $bag = ($errors ?? new \Illuminate\Support\ViewErrorBag)->getBag('newsletter');
     $emailError = $submittedHere ? $bag->first('email') : null;
     $consentError = $submittedHere ? $bag->first('consent') : null;
     $subscribed = session('newsletter.subscribed') === $placement;

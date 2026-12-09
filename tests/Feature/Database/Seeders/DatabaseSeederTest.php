@@ -47,7 +47,7 @@ it('is idempotent', function () {
     expect(Service::count())->toBe(24)
         ->and(Form::count())->toBe(8)
         ->and(Page::count())->toBe(13)
-        ->and(Menu::where('key', 'footer')->first()->rootItems()->count())->toBe(5);
+        ->and(Menu::where('key', 'footer')->first()->rootItems()->orderBy('sort_order')->pluck('label')->all())->toBe(['Company', 'Services']);
 });
 
 it('creates the super admin from environment credentials', function () {

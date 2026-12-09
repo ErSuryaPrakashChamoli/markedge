@@ -62,6 +62,10 @@ it('shows the footer newsletter band on every page unless switched off', functio
     $this->get('/'.$page->slug)->assertOk()->assertDontSee('id="newsletter-footer"', false);
 });
 
+it('shows the footer newsletter band on an error page served outside the web middleware', function () {
+    $this->get('/storage/blocks/missing.jpg')->assertNotFound()->assertSee('id="newsletter-footer"', false);
+});
+
 it('uses the newsletter block instead of the footer band when a page places one', function () {
     $page = Page::factory()->published()->create(['blocks' => [['type' => 'newsletter', 'data' => ['heading' => 'Get our monthly digest']]]]);
 

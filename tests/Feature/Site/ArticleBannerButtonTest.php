@@ -4,7 +4,15 @@ use App\Enums\BannerButtonPosition;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Models\Article;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Livewire\Livewire;
+
+/** The admin-form tests act as a seeded Content Manager; tests outside tests/Feature/Filament seed roles themselves. */
+beforeEach(function (): void {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    Filament::setCurrentPanel('admin');
+});
 
 it('lets a content manager add a banner button to an article', function () {
     $article = Article::factory()->create();
