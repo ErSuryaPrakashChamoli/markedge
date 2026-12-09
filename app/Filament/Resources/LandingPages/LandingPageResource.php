@@ -14,6 +14,7 @@ use App\Filament\Support\CtaSelect;
 use App\Filament\Support\PreviewAction;
 use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\LandingPage;
@@ -71,7 +72,7 @@ class LandingPageResource extends Resource
                         KeyValue::make('tracking')->label('Extra dataLayer variables')->keyLabel('Variable')->valueLabel('Value')->helperText('Pushed to GTM on page load. No scripts.')->columnSpanFull(),
                     ])->columns(2),
                 ]),
-                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([BlockBuilder::make('landing_page')]),
+                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([SectionOrderField::make('landing_page'), BlockBuilder::make('landing_page')]),
                 Tab::make('Publishing')->icon(Heroicon::OutlinedPaperAirplane)->schema([
                     PublishingFields::make(LandingPage::class, featured: false, sortOrder: false),
                     Section::make('Expiry')->schema([

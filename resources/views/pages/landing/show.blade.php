@@ -11,15 +11,25 @@
         <x-sections.entity-hero :title="$entity->title" :cta="$cta" :entity-name="$entity->title" />
     @endunless
 
-    <x-cms.blocks :blocks="$blocks" :host="$entity" :preview="$preview" />
+    <x-cms.section-layout :order="$entity->section_order">
+        <x-slot:blocks>
+            <x-cms.blocks :blocks="$blocks" :host="$entity" :preview="$preview" />
+        </x-slot:blocks>
 
-    @if (! $hasForm && $entity->form && $entity->form->is_active)
-        <x-sections.lead-form :form="$entity->form" :context="['landing_page_id' => $entity->id]" :preview="$preview" theme="neutral" id="form" />
-    @endif
+        <x-slot:form>
+            @if (! $hasForm && $entity->form && $entity->form->is_active)
+                <x-sections.lead-form :form="$entity->form" :context="['landing_page_id' => $entity->id]" :preview="$preview" theme="neutral" id="form" />
+            @endif
+        </x-slot:form>
 
-    <x-sections.faq-list :faqs="$entity->faqs" />
+        <x-slot:faqs>
+            <x-sections.faq-list :faqs="$entity->faqs" />
+        </x-slot:faqs>
 
-    @if ($cta && ! $hasForm && ! $entity->form)
-        <x-cta.band :cta="$cta" :entity="$entity->title" />
-    @endif
+        <x-slot:cta>
+            @if ($cta && ! $hasForm && ! $entity->form)
+                <x-cta.band :cta="$cta" :entity="$entity->title" />
+            @endif
+        </x-slot:cta>
+    </x-cms.section-layout>
 </x-layouts.landing>

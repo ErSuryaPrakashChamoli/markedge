@@ -15,6 +15,7 @@ use App\Filament\Support\PreviewAction;
 use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Service;
@@ -71,7 +72,7 @@ class ServiceCategoryResource extends Resource
                         MediaFields::image('hero', 'Hero image')->columnSpanFull(),
                     ])->columns(2),
                 ]),
-                Tab::make('Sections')->schema([BlockBuilder::make('service_category')]),
+                Tab::make('Sections')->schema([SectionOrderField::make('service_category'), BlockBuilder::make('service_category')]),
                 Tab::make('Publishing')->schema([PublishingFields::make(ServiceCategory::class), AuditSection::make()]),
                 Tab::make('SEO')->schema([SeoFields::make()]),
             ])->columnSpanFull()->persistTabInQueryString(),

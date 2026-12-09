@@ -33,7 +33,7 @@ use Spatie\MediaLibrary\HasMedia;
  */
 #[Fillable([
     'name', 'slug', 'tagline', 'product_type', 'short_description', 'long_description', 'status',
-    'benefits', 'use_cases', 'integrations', 'deployment', 'security', 'blocks', 'cta_id', 'demo_form_id', 'external_url',
+    'benefits', 'use_cases', 'integrations', 'deployment', 'security', 'blocks', 'section_order', 'cta_id', 'demo_form_id', 'external_url',
     'is_featured', 'sort_order', 'published_at', 'launched_at',
 ])]
 class Product extends Model implements HasMedia

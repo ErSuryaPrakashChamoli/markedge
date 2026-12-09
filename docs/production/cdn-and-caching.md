@@ -6,7 +6,8 @@
 |---|---|---|
 | `/build/*` | yes, 1 year, immutable | content-hashed Vite assets |
 | `/storage/*` (media, conversions) | yes, 30 days | Media Library file names are stable per upload; new uploads get new paths |
-| `/sitemap.xml`, `/robots.txt` | yes, 1 hour (`Cache-Control: max-age=3600, public` set by the app) | invalidated by content version on the app side |
+| `/sitemap.xml` | yes, 1 hour (`Cache-Control: max-age=3600, public` set by the app) | invalidated by content version on the app side |
+| `/robots.txt` | revalidate on every request (`Cache-Control: no-cache, public` with an `ETag`; unchanged checks get a 304) | edited in the admin (SEO → Robots.txt), so a saved change must show at once. Do not override with an edge TTL; if one was set, purge `/robots.txt` after a change |
 | Public HTML (`/`, `/services/*`, `/insights/*`, …) | **only with cookie bypass** | HTML depends on first-party cookies: `mk_attr` (attribution + campaign CTA targeting) and the session cookie. Configure the CDN to bypass cache when the request carries `mk_attr` or the session cookie, and to strip `Set-Cookie` from cached responses. Without such a rule, keep HTML uncached (the app sends `Cache-Control: no-cache, private`). |
 | `/search*` | no | query-specific, noindex |
 | `/go/*` | never | click tracking + redirect, `no-store` |

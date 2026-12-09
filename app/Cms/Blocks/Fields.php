@@ -2,6 +2,8 @@
 
 namespace App\Cms\Blocks;
 
+use App\Filament\Support\MediaFields;
+use App\Filament\Support\RenameFileAction;
 use App\Filament\Support\RichTextEditor;
 use App\Models\Cta;
 use Filament\Forms\Components\FileUpload;
@@ -42,6 +44,7 @@ class Fields
     /**
      * Livewire reports the stored path even when the disk refused the write (the public disk does not
      * throw), which would save a path to a file that does not exist. The save fails with a field error instead.
+     * The file keeps a readable name taken from the upload, numbered when the folder already has one.
      */
     public static function image(string $name = 'image', string $label = 'Image'): FileUpload
     {
@@ -54,6 +57,8 @@ class Fields
             ->acceptedFileTypes(self::IMAGE_TYPES)
             ->maxSize(5120)
             ->imageEditor()
+            ->getUploadedFileNameForStorageUsing(MediaFields::uniqueReadableFileName(...))
+            ->afterLabel([RenameFileAction::make()])
             ->saveUploadedFileUsing(static function (FileUpload $component, TemporaryUploadedFile $file): ?string {
                 try {
                     $path = $component->saveUploadedFile($file);

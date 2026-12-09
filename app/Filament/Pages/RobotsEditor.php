@@ -57,6 +57,10 @@ class RobotsEditor extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
+            Callout::make('A robots.txt file on the server is sent instead of this one')
+                ->description(fn (): string => 'The web server sends this file itself, so changes saved here never reach the website. Delete it from the server: '.implode(', ', $this->robots()->staticFiles()))
+                ->danger()
+                ->visible(fn (): bool => $this->robots()->staticFiles() !== []),
             Callout::make('Search engines are blocked on this environment')
                 ->description('MARKEDGE_INDEXABLE is off here, so /robots.txt answers "Disallow: /" whatever is saved below. The file saved here is served on the live site, where the setting is on.')
                 ->warning()

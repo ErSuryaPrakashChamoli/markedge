@@ -2,6 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\MediaFields;
+use App\Filament\Support\RenameFileAction;
+use App\Filament\Support\TaggedTextField;
 use App\Models\Cta;
 use App\Models\Setting;
 use App\Services\Cms\GoogleMap;
@@ -85,7 +88,9 @@ class GlobalSettings extends Page
         'footer.copyright' => ['group' => 'footer', 'type' => 'text'],
         'newsletter.footer_enabled' => ['group' => 'newsletter', 'type' => 'boolean'],
         'newsletter.heading' => ['group' => 'newsletter', 'type' => 'text'],
+        'newsletter.heading_tag' => ['group' => 'newsletter', 'type' => 'text'],
         'newsletter.intro' => ['group' => 'newsletter', 'type' => 'textarea'],
+        'newsletter.intro_tag' => ['group' => 'newsletter', 'type' => 'text'],
         'newsletter.button_label' => ['group' => 'newsletter', 'type' => 'text'],
         'newsletter.consent_text' => ['group' => 'newsletter', 'type' => 'text'],
         'newsletter.success_message' => ['group' => 'newsletter', 'type' => 'text'],
@@ -193,8 +198,8 @@ class GlobalSettings extends Page
                 Tab::make('Newsletter')->icon(Heroicon::OutlinedEnvelope)->schema([
                     Toggle::make('newsletter__footer_enabled')->label('Show the newsletter sign-up above the footer on every page')->inline(false)->columnSpanFull()
                         ->helperText('Pages that place a Newsletter sign-up block show that block instead. Sign-ups are listed under Marketing → Newsletter subscribers.'),
-                    TextInput::make('newsletter__heading')->label('Heading')->maxLength(160)->columnSpanFull(),
-                    Textarea::make('newsletter__intro')->label('Short description')->rows(2)->maxLength(400)->columnSpanFull(),
+                    TaggedTextField::heading(TextInput::make('newsletter__heading')->label('Heading')->maxLength(255), 'newsletter__heading_tag'),
+                    TaggedTextField::subheading(Textarea::make('newsletter__intro')->label('Subheading')->rows(2)->maxLength(400), 'newsletter__intro_tag'),
                     TextInput::make('newsletter__button_label')->label('Button label')->maxLength(40),
                     TextInput::make('newsletter__success_message')->label('Thank-you message')->maxLength(255),
                     TextInput::make('newsletter__consent_text')->label('Consent checkbox text')->maxLength(400)->columnSpanFull()
@@ -214,6 +219,8 @@ class GlobalSettings extends Page
             ->visibility('public')
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(2048)
+            ->getUploadedFileNameForStorageUsing(MediaFields::uniqueReadableFileName(...))
+            ->afterLabel([RenameFileAction::make()->authorize(fn (): bool => Gate::allows('settings.update'))])
             ->helperText($helper);
     }
 

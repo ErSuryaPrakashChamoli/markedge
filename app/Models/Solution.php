@@ -29,7 +29,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
     'name', 'slug', 'tagline', 'short_description', 'problem_statement', 'approach', 'outcomes',
-    'blocks', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
+    'blocks', 'section_order', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
 ])]
 class Solution extends Model implements HasMedia
 {

@@ -1,13 +1,15 @@
 {{--
     Newsletter sign-up body: copy on the left, form on the right. A plain POST to /newsletter, so it works on
     pages that ship no Livewire. Errors and the thank-you only show on the form that was submitted (placement).
-    Every text falls back to Global Settings → Newsletter.
+    Every text and heading tag falls back to Global Settings → Newsletter.
 --}}
-@props(['heading' => null, 'intro' => null, 'buttonLabel' => null, 'placement' => 'block'])
+@props(['heading' => null, 'headingTag' => null, 'intro' => null, 'introTag' => null, 'buttonLabel' => null, 'placement' => 'block'])
 @inject('settings', 'App\Services\Cms\Settings')
 @php
     $heading = filled($heading) ? $heading : $settings->get('newsletter.heading', 'Ideas for growing businesses, in your inbox.');
+    $headingTag = filled($headingTag) ? $headingTag : $settings->get('newsletter.heading_tag');
     $intro = filled($intro) ? $intro : $settings->get('newsletter.intro', 'A short note on technology, IT infrastructure and digital growth, with new blogs, news and videos from Markedge. No spam.');
+    $introTag = filled($introTag) ? $introTag : $settings->get('newsletter.intro_tag');
     $buttonLabel = filled($buttonLabel) ? $buttonLabel : $settings->get('newsletter.button_label', 'Subscribe');
     $consentText = $settings->get('newsletter.consent_text', \App\Http\Controllers\Site\NewsletterController::DEFAULT_CONSENT_TEXT);
     $successMessage = $settings->get('newsletter.success_message', 'Thanks for subscribing. Look out for the next issue in your inbox.');
@@ -21,10 +23,8 @@
 <div {{ $attributes->merge(['class' => 'grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16']) }}>
     <div class="max-w-xl">
         <x-ui.eyebrow>Newsletter</x-ui.eyebrow>
-        <h2 class="mt-4 text-h3 text-fg">{{ $heading }}</h2>
-        @if (filled($intro))
-            <p class="mt-3 text-body text-fg-secondary">{{ $intro }}</p>
-        @endif
+        <x-ui.tagged-text :text="$heading" :tag="$headingTag" class="mt-4 text-h3 text-fg" />
+        <x-ui.tagged-text :text="$intro" :tag="$introTag" :tags="\App\Cms\TaggedText::SUBHEADING_TAGS" :default="\App\Cms\TaggedText::DEFAULT_SUBHEADING_TAG" class="mt-3 text-body text-fg-secondary" />
     </div>
 
     <div>

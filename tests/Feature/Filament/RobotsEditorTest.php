@@ -3,6 +3,7 @@
 use App\Filament\Pages\RobotsEditor;
 use App\Models\Setting;
 use App\Seo\RobotsBuilder;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -125,6 +126,25 @@ it('warns that a closed environment serves Disallow everything whatever is saved
     Livewire::test(RobotsEditor::class)->assertOk()->assertSee('Search engines are blocked on this environment');
 
     expect($this->get('/robots.txt')->getContent())->toBe("User-agent: *\nDisallow: /\n");
+});
+
+it('warns when a robots.txt file in the web root would be sent instead of the saved one', function () {
+    $this->actingAs(adminUser('SEO Manager'));
+    $webRoot = storage_path('framework/testing/robots-web-root');
+    File::ensureDirectoryExists($webRoot);
+    app()->usePublicPath($webRoot);
+
+    try {
+        Livewire::test(RobotsEditor::class)->assertDontSee('A robots.txt file on the server is sent instead of this one');
+
+        File::put($webRoot.'/robots.txt', "User-agent: *\nDisallow:\n");
+
+        Livewire::test(RobotsEditor::class)
+            ->assertSee('A robots.txt file on the server is sent instead of this one')
+            ->assertSee(realpath($webRoot.'/robots.txt'));
+    } finally {
+        File::deleteDirectory($webRoot);
+    }
 });
 
 it('lets website managers edit robots.txt', function () {

@@ -30,7 +30,7 @@ use Spatie\MediaLibrary\HasMedia;
  */
 #[Fillable([
     'client_id', 'industry_id', 'title', 'slug', 'excerpt', 'challenge', 'solution', 'implementation',
-    'results', 'outcomes', 'blocks', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
+    'results', 'outcomes', 'blocks', 'section_order', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
 ])]
 class CaseStudy extends Model implements HasMedia
 {

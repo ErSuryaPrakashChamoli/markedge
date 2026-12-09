@@ -16,6 +16,7 @@ use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
 use App\Filament\Support\RelationSelect;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\CaseStudy;
@@ -87,7 +88,7 @@ class CaseStudyResource extends Resource
                     RelationSelect::many('products', 'Products used'),
                     CtaSelect::make(),
                 ]),
-                Tab::make('Sections')->schema([BlockBuilder::make('case_study')]),
+                Tab::make('Sections')->schema([SectionOrderField::make('case_study'), BlockBuilder::make('case_study')]),
                 Tab::make('Publishing')->schema([PublishingFields::make(CaseStudy::class), AuditSection::make()]),
                 Tab::make('SEO')->schema([SeoFields::make()]),
             ])->columnSpanFull()->persistTabInQueryString(),

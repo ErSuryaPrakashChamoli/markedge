@@ -73,3 +73,13 @@ it('exposes the same display settings on every block', function () {
             ->and(array_keys($block->allRules()))->toContain('is_enabled', 'theme', 'anchor');
     }
 });
+
+it('accepts only listed heading tags on the newsletter block', function () {
+    $registry = app(BlockRegistry::class);
+
+    $valid = $registry->validate([['type' => 'newsletter', 'data' => ['heading' => 'Digest', 'heading_tag' => 'h1', 'intro_tag' => 'p']]], 'page');
+    $invalid = $registry->validate([['type' => 'newsletter', 'data' => ['heading_tag' => 'script', 'intro_tag' => 'h1']]], 'page');
+
+    expect($valid->isEmpty())->toBeTrue()
+        ->and($invalid->get('blocks.0'))->toHaveCount(2);
+});

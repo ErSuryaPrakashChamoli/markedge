@@ -18,6 +18,7 @@ use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
 use App\Filament\Support\RelationSelect;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Service;
@@ -93,7 +94,7 @@ class ServiceResource extends Resource
                     RelationSelect::many('industries', 'Industries'),
                     CtaSelect::make(),
                 ]),
-                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([BlockBuilder::make('service')]),
+                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([SectionOrderField::make('service'), BlockBuilder::make('service')]),
                 Tab::make('Publishing')->icon(Heroicon::OutlinedPaperAirplane)->schema([PublishingFields::make(Service::class), AuditSection::make()]),
                 Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([SeoFields::make()]),
             ])->columnSpanFull()->persistTabInQueryString(),

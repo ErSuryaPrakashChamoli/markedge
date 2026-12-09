@@ -58,4 +58,22 @@ class RobotsBuilder
 
         return implode("\n", $lines)."\n";
     }
+
+    /**
+     * robots.txt files in the web root. A web server sends such a file itself before Laravel is reached,
+     * so the file saved in the admin would never be served.
+     *
+     * @return list<string>
+     */
+    public function staticFiles(): array
+    {
+        return collect([public_path(), request()->server('DOCUMENT_ROOT')])
+            ->filter(fn (mixed $root): bool => is_string($root) && $root !== '')
+            ->map(fn (string $root): string => rtrim($root, '/').'/robots.txt')
+            ->filter(fn (string $path): bool => is_file($path))
+            ->map(fn (string $path): string => realpath($path) ?: $path)
+            ->unique()
+            ->values()
+            ->all();
+    }
 }

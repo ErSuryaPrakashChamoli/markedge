@@ -9,6 +9,7 @@ import counter from './modules/counter';
 import carousel from './modules/carousel';
 import { initReveal } from './modules/reveal';
 import { initInteractive } from './modules/interactive';
+import { initTableOfContents } from './modules/table-of-contents';
 
 export function bootSite(Alpine) {
     Alpine.data('siteNav', siteNav);
@@ -19,6 +20,7 @@ export function bootSite(Alpine) {
     const boot = () => {
         initReveal();
         initInteractive();
+        initTableOfContents();
     };
 
     document.addEventListener('livewire:navigated', boot);

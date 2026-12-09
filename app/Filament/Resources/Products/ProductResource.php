@@ -19,6 +19,7 @@ use App\Filament\Support\MediaFields;
 use App\Filament\Support\PreviewAction;
 use App\Filament\Support\RelationSelect;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Product;
@@ -119,7 +120,7 @@ class ProductResource extends Resource
                     MediaFields::gallery('screenshots', 'Screenshots'),
                     MediaFields::gallery('gallery', 'Gallery'),
                 ]),
-                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([BlockBuilder::make('product')]),
+                Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([SectionOrderField::make('product'), BlockBuilder::make('product')]),
                 Tab::make('Relationships')->icon(Heroicon::OutlinedLink)->schema([
                     RelationSelect::many('industries', 'Industries'),
                     RelationSelect::many('services', 'Related services'),

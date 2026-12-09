@@ -49,6 +49,13 @@ server {
         try_files $uri /index.php?$query_string;
     }
 
+    # robots.txt is edited in the admin (SEO → Robots.txt): always answer it from Laravel, even when a
+    # robots.txt file exists in public/. Do not use the common "location = /robots.txt { access_log off; }"
+    # block: it serves a static file or a 404 and never reaches Laravel.
+    location = /robots.txt {
+        rewrite ^ /index.php last;
+    }
+
     # Everything else is Laravel. Cache-Control for HTML is set by the application (see SecurityHeaders).
     location / {
         try_files $uri $uri/ /index.php?$query_string;

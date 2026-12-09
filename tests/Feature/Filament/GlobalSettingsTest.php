@@ -3,6 +3,7 @@
 use App\Filament\Pages\GlobalSettings;
 use App\Models\Setting;
 use App\Services\Cms\Settings;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -106,4 +107,44 @@ it('rejects map embed code that is not from Google Maps', function () {
         ->fillForm(['company__name' => 'Markedge', 'contact__map_embed' => 'https://maps.app.goo.gl/abc123'])
         ->call('save')
         ->assertHasFormErrors(['contact__map_embed']);
+});
+
+it('saves the newsletter heading and subheading tags', function () {
+    $this->actingAs(adminUser());
+
+    Livewire::test(GlobalSettings::class)
+        ->fillForm(['company__name' => 'Markedge', 'newsletter__heading_tag' => 'h1', 'newsletter__intro_tag' => 'h3'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::valueOf('newsletter.heading_tag'))->toBe('h1')
+        ->and(Setting::valueOf('newsletter.intro_tag'))->toBe('h3');
+});
+
+it('rejects a newsletter heading tag outside the list', function () {
+    $this->actingAs(adminUser());
+
+    Livewire::test(GlobalSettings::class)
+        ->fillForm(['company__name' => 'Markedge', 'newsletter__heading_tag' => 'script', 'newsletter__intro_tag' => 'h1'])
+        ->call('save')
+        ->assertHasFormErrors(['newsletter__heading_tag', 'newsletter__intro_tag']);
+});
+
+it('edits the newsletter heading as HTML, tag included', function () {
+    Setting::factory()->create(['key' => 'newsletter.heading', 'group' => 'newsletter', 'value' => 'Ideas for growing businesses']);
+    $this->actingAs(adminUser());
+
+    Livewire::test(GlobalSettings::class)
+        ->fillForm(['company__name' => 'Markedge'])
+        ->mountAction(TestAction::make('editHtml')->schemaComponent('newsletter__heading'))
+        ->assertActionDataSet(['html' => '<h2>Ideas for growing businesses</h2>'])
+        ->setActionData(['html' => "<h1>\n  Ideas for <strong>growing</strong> teams\n</h1>"])
+        ->callMountedAction()
+        ->assertHasNoActionErrors()
+        ->assertSchemaStateSet(['newsletter__heading' => 'Ideas for <strong>growing</strong> teams', 'newsletter__heading_tag' => 'h1'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::valueOf('newsletter.heading'))->toBe('Ideas for <strong>growing</strong> teams')
+        ->and(Setting::valueOf('newsletter.heading_tag'))->toBe('h1');
 });

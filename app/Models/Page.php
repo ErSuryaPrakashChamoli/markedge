@@ -26,7 +26,7 @@ use Spatie\MediaLibrary\HasMedia;
 /**
  * Block-composed CMS page served by the /{slug} catch-all. The home page is the page with slug "home".
  */
-#[Fillable(['title', 'slug', 'template', 'excerpt', 'blocks', 'form_id', 'cta_id', 'status', 'published_at'])]
+#[Fillable(['title', 'slug', 'template', 'excerpt', 'blocks', 'section_order', 'form_id', 'cta_id', 'status', 'published_at'])]
 class Page extends Model implements HasMedia
 {
     /** @use HasFactory<PageFactory> */

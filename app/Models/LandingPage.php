@@ -23,7 +23,7 @@ use Illuminate\Support\MessageBag;
 use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
-    'title', 'slug', 'campaign_id', 'form_id', 'cta_id', 'blocks', 'hide_navigation', 'hide_footer_links',
+    'title', 'slug', 'campaign_id', 'form_id', 'cta_id', 'blocks', 'section_order', 'hide_navigation', 'hide_footer_links',
     'tracking', 'status', 'published_at', 'expires_at', 'expired_redirect_url',
 ])]
 class LandingPage extends Model implements HasMedia

@@ -15,6 +15,7 @@ use App\Filament\Support\CtaSelect;
 use App\Filament\Support\PreviewAction;
 use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Page;
@@ -71,6 +72,7 @@ class PageResource extends Resource
                     ])->columns(2)->collapsible(),
                 ]),
                 Tab::make('Sections')->icon(Heroicon::OutlinedSquares2x2)->schema([
+                    SectionOrderField::make('page'),
                     BlockBuilder::make('page'),
                 ]),
                 Tab::make('Publishing')->icon(Heroicon::OutlinedPaperAirplane)->schema([

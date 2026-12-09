@@ -29,7 +29,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
     'service_category_id', 'name', 'slug', 'tagline', 'short_description', 'overview',
-    'benefits', 'features', 'process', 'deliverables', 'blocks', 'cta_id',
+    'benefits', 'features', 'process', 'deliverables', 'blocks', 'section_order', 'cta_id',
     'is_featured', 'sort_order', 'status', 'published_at',
 ])]
 class Service extends Model implements HasMedia

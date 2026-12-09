@@ -17,6 +17,7 @@ use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
 use App\Filament\Support\RelationSelect;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Solution;
@@ -80,7 +81,7 @@ class SolutionResource extends Resource
                     RelationSelect::many('industries', 'Industries where it applies'),
                     CtaSelect::make(),
                 ]),
-                Tab::make('Sections')->schema([BlockBuilder::make('solution')]),
+                Tab::make('Sections')->schema([SectionOrderField::make('solution'), BlockBuilder::make('solution')]),
                 Tab::make('Publishing')->schema([PublishingFields::make(Solution::class), AuditSection::make()]),
                 Tab::make('SEO')->schema([SeoFields::make()]),
             ])->columnSpanFull()->persistTabInQueryString(),

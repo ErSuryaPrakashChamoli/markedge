@@ -1,9 +1,13 @@
-{{-- Article skeleton (architecture §14.2): readable width, body, related capabilities, author, CTA. --}}
+{{-- Article skeleton (architecture §14.2): readable width, table of contents, body, related capabilities, author, CTA. --}}
+@use('App\Cms\RichTextSanitizer')
+@use('App\Cms\TableOfContents')
 @use('App\Enums\BannerButtonPosition')
 @php
     $image = $entity->getFirstMedia('featured');
     $avatar = $entity->author?->getFirstMedia('avatar');
     $buttonAt = $entity->hasBannerButton() ? $entity->banner_button_position : null;
+    $toc = TableOfContents::fromHtml(app(RichTextSanitizer::class)->sanitize($entity->body));
+    $showToc = $toc->isWorthShowing();
 @endphp
 <x-layouts.app :meta="$meta" :preview="$preview">
     <article>
@@ -44,13 +48,22 @@
             </x-ui.section>
         @endif
 
-        <x-ui.section container="prose" as="div">
-            <x-ui.prose :html="$entity->body" />
-            @if ($entity->tags->isNotEmpty())
-                <ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">
-                    @foreach ($entity->tags as $tag)<li><a href="{{ url('/insights/tag/'.$tag->slug) }}" class="inline-flex h-8 items-center rounded-pill border border-line px-3 text-caption text-fg-secondary hover:border-fg hover:text-fg" rel="tag">{{ $tag->name }}</a></li>@endforeach
-                </ul>
-            @endif
+        {{-- A table of contents sits above the body, or in a sticky column beside it on wide screens
+             (overflow stays visible so the column can stick). --}}
+        <x-ui.section :container="$showToc ? 'default' : 'prose'" as="div" :class="$showToc ? 'overflow-visible!' : ''">
+            <div @class(['xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-16' => $showToc])>
+                @if ($showToc)
+                    <x-navigation.table-of-contents :entries="$toc->entries" class="mx-auto mb-10 max-w-3xl xl:sticky xl:top-24 xl:mx-0 xl:mb-0 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto" />
+                @endif
+                <div @class(['mx-auto max-w-3xl xl:mx-0 xl:max-w-none' => $showToc])>
+                    <x-ui.prose>{!! $toc->html !!}</x-ui.prose>
+                    @if ($entity->tags->isNotEmpty())
+                        <ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">
+                            @foreach ($entity->tags as $tag)<li><a href="{{ url('/insights/tag/'.$tag->slug) }}" class="inline-flex h-8 items-center rounded-pill border border-line px-3 text-caption text-fg-secondary hover:border-fg hover:text-fg" rel="tag">{{ $tag->name }}</a></li>@endforeach
+                        </ul>
+                    @endif
+                </div>
+            </div>
         </x-ui.section>
 
         @if ($entity->author && filled(strip_tags((string) $entity->author->bio)))

@@ -31,6 +31,23 @@ class RichTextSanitizer
         );
     }
 
+    /**
+     * HTML for a heading or subheading printed inside an element the code chooses: inline formatting
+     * (bold, italics, links, line breaks) is kept and every block, style and script is removed.
+     */
+    public function inline(?string $html): string
+    {
+        if (blank(strip_tags((string) $html))) {
+            return '';
+        }
+
+        return Cache::remember(
+            'inline-text:v'.self::VERSION.':'.hash('xxh128', $html),
+            now()->addDays(30),
+            fn (): string => trim((string) Purifier::clean($html, 'cms_inline')),
+        );
+    }
+
     protected function purify(string $html): string
     {
         // The page title is the page's only h1, so a level-one heading in content becomes a section heading.

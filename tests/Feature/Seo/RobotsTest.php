@@ -67,3 +67,18 @@ it('accepts a well-formed file', function () {
 
     expect(RobotsTxt::problems($content))->toBe([]);
 });
+
+it('makes browsers and CDNs check back on every request, so a saved change shows at once', function () {
+    $first = $this->get('/robots.txt')->assertOk()->assertHeader('Cache-Control', 'no-cache, public');
+    $etag = $first->headers->get('ETag');
+
+    expect($etag)->not->toBeEmpty();
+    $this->get('/robots.txt', ['If-None-Match' => $etag])->assertStatus(304)->assertContent('');
+
+    Setting::factory()->create(['key' => RobotsBuilder::SETTING_KEY, 'value' => "User-agent: *\nDisallow: /drafts\n"]);
+
+    $changed = $this->get('/robots.txt', ['If-None-Match' => $etag])->assertOk();
+
+    expect($changed->getContent())->toBe("User-agent: *\nDisallow: /drafts\n")
+        ->and($changed->headers->get('ETag'))->not->toBe($etag);
+});

@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
-    'name', 'slug', 'tagline', 'short_description', 'description', 'challenges', 'blocks',
+    'name', 'slug', 'tagline', 'short_description', 'description', 'challenges', 'blocks', 'section_order',
     'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
 ])]
 class Industry extends Model implements HasMedia

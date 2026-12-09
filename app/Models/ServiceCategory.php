@@ -27,7 +27,7 @@ use Spatie\MediaLibrary\HasMedia;
  */
 #[Fillable([
     'name', 'slug', 'pillar_label', 'tagline', 'short_description', 'description', 'icon',
-    'blocks', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
+    'blocks', 'section_order', 'cta_id', 'is_featured', 'sort_order', 'status', 'published_at',
 ])]
 class ServiceCategory extends Model implements HasMedia
 {

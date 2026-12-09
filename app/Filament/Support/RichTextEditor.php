@@ -2,12 +2,14 @@
 
 namespace App\Filament\Support;
 
+use App\Media\FileName;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\RichEditor;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * The rich text field used everywhere in the admin. Every editor gets the same toolbar, with no
@@ -41,7 +43,25 @@ class RichTextEditor
         return RichEditor::make($name)
             ->toolbarButtons($toolbar)
             ->afterLabel([static::editHtmlAction()])
+            ->saveUploadedFileAttachmentUsing(static::storeAttachment(...))
             ->columnSpanFull();
+    }
+
+    /**
+     * Pictures added in the editor keep a readable name taken from the upload ("team-workshop.jpg",
+     * not a random ID), numbered when the folder already has a file of that name.
+     */
+    public static function storeAttachment(RichEditor $component, TemporaryUploadedFile $file): string|false
+    {
+        $disk = $component->getFileAttachmentsDisk();
+        $directory = $component->getFileAttachmentsDirectory();
+        $path = $file->storeAs((string) $directory, FileName::unique($disk, $directory, FileName::forUpload($file)), $component->getFileAttachmentsDiskName());
+
+        if ($path !== false && $component->getFileAttachmentsVisibility() === 'public') {
+            rescue(fn () => $disk->setVisibility($path, 'public'), report: false);
+        }
+
+        return $path;
     }
 
     /**

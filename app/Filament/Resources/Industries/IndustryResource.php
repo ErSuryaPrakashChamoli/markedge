@@ -17,6 +17,7 @@ use App\Filament\Support\PublishActions;
 use App\Filament\Support\PublishingFields;
 use App\Filament\Support\RelationSelect;
 use App\Filament\Support\RichTextEditor;
+use App\Filament\Support\SectionOrderField;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugField;
 use App\Models\Industry;
@@ -79,7 +80,7 @@ class IndustryResource extends Resource
                     RelationSelect::many('products', 'Products'),
                     CtaSelect::make(),
                 ]),
-                Tab::make('Sections')->schema([BlockBuilder::make('industry')]),
+                Tab::make('Sections')->schema([SectionOrderField::make('industry'), BlockBuilder::make('industry')]),
                 Tab::make('Publishing')->schema([PublishingFields::make(Industry::class), AuditSection::make()]),
                 Tab::make('SEO')->schema([SeoFields::make()]),
             ])->columnSpanFull()->persistTabInQueryString(),

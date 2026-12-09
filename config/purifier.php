@@ -46,6 +46,17 @@ return [
             'AutoFormat.RemoveEmpty' => true,
             'AutoFormat.RemoveEmpty.RemoveNbsp' => true,
         ],
+        // Headings and subheadings whose element the admin picks (App\Cms\TaggedText). Only inline
+        // formatting survives, because the element itself is chosen from a fixed list.
+        'cms_inline' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'br,strong,b,em,i,u,s,sub,sup,mark,small,code,a[href|title|target|rel]',
+            'Attr.AllowedFrameTargets' => ['_blank'],
+            'Attr.AllowedRel' => ['nofollow', 'noopener', 'noreferrer', 'sponsored', 'ugc'],
+            'URI.AllowedSchemes' => ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true],
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => true,
+        ],
         'test' => [
             'Attr.EnableID' => 'true',
         ],

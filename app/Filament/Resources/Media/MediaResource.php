@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Media;
 use App\Editorial\MediaUsage;
 use App\Filament\Resources\Media\Pages\EditMedia;
 use App\Filament\Resources\Media\Pages\ListMedia;
+use App\Media\FileName;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -28,7 +29,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use UnitEnum;
 
 /**
- * Browse every uploaded file and manage alt text, captions and descriptions.
+ * Browse every uploaded file, rename it and manage alt text, captions and descriptions.
  * Uploads happen on the record that owns the media (architecture §24).
  */
 class MediaResource extends Resource
@@ -54,6 +55,13 @@ class MediaResource extends Resource
         return $schema->components([
             Section::make('Accessibility and captions')->schema([
                 TextInput::make('name')->required()->maxLength(255),
+                TextInput::make('file_name')
+                    ->label('File name')
+                    ->required()
+                    ->maxLength(FileName::MAX_LENGTH)
+                    ->formatStateUsing(fn (?string $state): string => pathinfo((string) $state, PATHINFO_FILENAME))
+                    ->suffix(fn (Media $record): string => '.'.$record->extension)
+                    ->helperText('Part of the file’s web address. Pages on this website switch to the new name straight away; copies of the old address pasted elsewhere stop working.'),
                 TextInput::make('custom_properties.alt')->label('Alt text')->maxLength(255)->helperText('Describe the image for screen readers and search engines. Required for images used on the website.'),
                 TextInput::make('custom_properties.caption')->label('Caption')->maxLength(255),
                 Textarea::make('custom_properties.description')->label('Description')->rows(2)->maxLength(600)->columnSpanFull(),
@@ -62,7 +70,6 @@ class MediaResource extends Resource
                 Placeholder::make('preview')->label('')->content(fn (Media $record) => str_starts_with($record->mime_type, 'image/')
                     ? new HtmlString('<img src="'.e($record->getUrl()).'" alt="" class="max-h-64 rounded">')
                     : $record->file_name)->columnSpanFull(),
-                Placeholder::make('file_name')->label('File name')->content(fn (Media $record): string => $record->file_name),
                 Placeholder::make('mime_type')->label('Type')->content(fn (Media $record): string => $record->mime_type),
                 Placeholder::make('size')->label('Size')->content(fn (Media $record): string => Number::fileSize($record->size)),
                 Placeholder::make('dimensions')->label('Dimensions')->content(fn (Media $record): string => static::dimensions($record)),
