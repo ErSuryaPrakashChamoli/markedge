@@ -8,30 +8,54 @@
     $buttonAt = $entity->hasBannerButton() ? $entity->banner_button_position : null;
     $toc = TableOfContents::fromHtml(app(RichTextSanitizer::class)->sanitize($entity->body));
     $showToc = $entity->show_table_of_contents && $toc->isWorthShowing();
+    $wasUpdated = $entity->updated_at && $entity->published_at && $entity->updated_at->gt($entity->published_at->addDay());
+    // With a featured image the header keeps extra room at the bottom: the image is pulled up to straddle the dark/light edge.
+    $headerPadding = $image ? 'pb-28 sm:pb-36 lg:pb-48' : 'pb-12 lg:pb-16';
 @endphp
 <x-layouts.app :meta="$meta" :preview="$preview">
     <article>
-        <x-ui.section theme="dark" pattern="grid" spacing="sm" as="header">
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <x-ui.section theme="dark" pattern="mesh" spacing="none" as="header" class="pt-6 lg:pt-8 {{ $headerPadding }}">
+            <div class="mb-8 flex flex-wrap items-center justify-between gap-4 lg:mb-10">
                 <x-layout.breadcrumbs :items="$breadcrumbs" />
                 @if ($buttonAt === BannerButtonPosition::TopRight)<x-cta.banner-button :article="$entity" size="md" />@endif
             </div>
-            <div @class(['py-4 lg:py-8', 'lg:flex lg:items-center lg:justify-between lg:gap-10' => $buttonAt === BannerButtonPosition::MiddleRight])>
+            <div @class(['lg:flex lg:items-center lg:justify-between lg:gap-10' => $buttonAt === BannerButtonPosition::MiddleRight])>
                 <div class="max-w-3xl">
                     @if ($buttonAt === BannerButtonPosition::TopLeft)<div class="mb-6"><x-cta.banner-button :article="$entity" size="md" /></div>@endif
                     @if ($entity->category)<x-ui.badge tone="brand">{{ $entity->category->name }}</x-ui.badge>@endif
-                    <h1 class="mt-4 text-h1">{{ $entity->title }}</h1>
-                    @if ($entity->excerpt)<p class="mt-5 text-body-lg text-fg-secondary">{{ $entity->excerpt }}</p>@endif
-                    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-body-sm text-fg-secondary">
+                    <h1 @class(['text-h1 text-balance', 'mt-5' => $entity->category])>{{ $entity->title }}</h1>
+                    @if ($entity->excerpt)<p class="mt-6 max-w-2xl text-body-lg text-pretty text-fg-secondary">{{ $entity->excerpt }}</p>@endif
+                    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-line pt-6 text-body-sm text-fg-secondary">
                         @if ($entity->author)
+                            <a href="{{ url('/insights/author/'.$entity->author->slug) }}" class="group inline-flex items-center gap-3">
+                                @if ($avatar)
+                                    <img src="{{ $avatar->hasGeneratedConversion('thumb') ? $avatar->getUrl('thumb') : $avatar->getUrl() }}" alt="" class="size-10 rounded-full object-cover ring-2 ring-white/15" width="40" height="40">
+                                @else
+                                    <span class="grid size-10 place-items-center rounded-full bg-brand-soft text-body-sm font-bold text-brand ring-2 ring-white/10" aria-hidden="true">{{ mb_strtoupper(mb_substr($entity->author->name, 0, 1)) }}</span>
+                                @endif
+                                <span class="leading-tight">
+                                    <span class="block font-semibold text-fg transition-colors group-hover:text-brand">{{ $entity->author->name }}</span>
+                                    @if ($entity->author->role_title)<span class="mt-0.5 block text-caption text-fg-muted">{{ $entity->author->role_title }}</span>@endif
+                                </span>
+                            </a>
+                            <span class="hidden h-8 w-px bg-line sm:block" aria-hidden="true"></span>
+                        @endif
+                        @if ($entity->published_at)
                             <span class="inline-flex items-center gap-2">
-                                @if ($avatar)<img src="{{ $avatar->hasGeneratedConversion('thumb') ? $avatar->getUrl('thumb') : $avatar->getUrl() }}" alt="" class="size-8 rounded-full object-cover" width="32" height="32">@endif
-                                <a href="{{ url('/insights/author/'.$entity->author->slug) }}" class="font-medium text-fg hover:text-brand">{{ $entity->author->name }}</a>
+                                <x-ui.icon name="heroicon-o-calendar-days" class="size-4.5 text-brand" />
+                                <time datetime="{{ $entity->published_at->toDateString() }}">{{ $entity->published_at->format('d F Y') }}</time>
                             </span>
                         @endif
-                        @if ($entity->published_at)<time datetime="{{ $entity->published_at->toDateString() }}">{{ $entity->published_at->format('d F Y') }}</time>@endif
-                        @if ($entity->updated_at && $entity->published_at && $entity->updated_at->gt($entity->published_at->addDay()))<span>Updated <time datetime="{{ $entity->updated_at->toDateString() }}">{{ $entity->updated_at->format('d F Y') }}</time></span>@endif
-                        <span>{{ $entity->reading_time_minutes }} min read</span>
+                        @if ($wasUpdated)
+                            <span class="inline-flex items-center gap-2">
+                                <x-ui.icon name="heroicon-o-arrow-path" class="size-4.5 text-brand" />
+                                <span>Updated <time datetime="{{ $entity->updated_at->toDateString() }}">{{ $entity->updated_at->format('d F Y') }}</time></span>
+                            </span>
+                        @endif
+                        <span class="inline-flex items-center gap-2">
+                            <x-ui.icon name="heroicon-o-clock" class="size-4.5 text-brand" />
+                            <span>{{ $entity->reading_time_minutes }} min read</span>
+                        </span>
                     </div>
                 </div>
                 @if ($buttonAt === BannerButtonPosition::MiddleRight)
@@ -42,10 +66,19 @@
             </div>
         </x-ui.section>
 
+        {{-- Pulled up over the header's bottom padding; z-10 keeps its glow above the body section. --}}
         @if ($image)
-            <x-ui.section spacing="none" container="narrow" as="div" class="-mt-6">
-                <x-ui.picture :media="$image" conversion="hero" priority sizes="(min-width: 1024px) 56rem, 100vw" />
-            </x-ui.section>
+            <div class="relative z-10 -mt-20 sm:-mt-28 lg:-mt-40">
+                <x-ui.container>
+                    <figure class="relative">
+                        <div class="absolute -inset-x-6 -inset-y-4 rounded-[2.5rem] bg-brand/20 blur-3xl" aria-hidden="true"></div>
+                        <div class="relative overflow-hidden rounded-card shadow-lift">
+                            <x-ui.picture :media="$image" conversion="hero" priority sizes="(min-width: 80rem) 76rem, 100vw" />
+                            <div class="pointer-events-none absolute inset-0 rounded-card ring-1 ring-white/10 ring-inset" aria-hidden="true"></div>
+                        </div>
+                    </figure>
+                </x-ui.container>
+            </div>
         @endif
 
         {{-- A table of contents sits above the body, or in a sticky column beside it on wide screens
@@ -58,9 +91,12 @@
                 <div @class(['mx-auto max-w-3xl xl:mx-0 xl:max-w-none' => $showToc])>
                     <x-ui.prose>{!! $toc->html !!}</x-ui.prose>
                     @if ($entity->tags->isNotEmpty())
-                        <ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">
-                            @foreach ($entity->tags as $tag)<li><a href="{{ url('/insights/tag/'.$tag->slug) }}" class="inline-flex h-8 items-center rounded-pill border border-line px-3 text-caption text-fg-secondary hover:border-fg hover:text-fg" rel="tag">{{ $tag->name }}</a></li>@endforeach
-                        </ul>
+                        <div class="mt-12 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+                            <span class="text-eyebrow text-fg-muted">Topics</span>
+                            <ul class="flex flex-wrap gap-2" aria-label="Tags">
+                                @foreach ($entity->tags as $tag)<li><a href="{{ url('/insights/tag/'.$tag->slug) }}" class="inline-flex h-8 items-center rounded-pill border border-line bg-surface px-3 text-caption text-fg-secondary transition-colors hover:border-brand hover:text-brand" rel="tag">{{ $tag->name }}</a></li>@endforeach
+                            </ul>
+                        </div>
                     @endif
                 </div>
             </div>

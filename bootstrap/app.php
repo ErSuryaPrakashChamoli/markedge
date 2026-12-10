@@ -9,7 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,9 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Redirects are consulted only when no route or record answered the request (architecture §34).
-        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
-            if ($request->expectsJson()) {
+        // Redirects are consulted only when no route or record answered the request (404), or the record
+        // is archived (410), whose inbound links may be redirected manually (architecture §34).
+        $exceptions->render(function (HttpException $exception, Request $request) {
+            if ($request->expectsJson() || ! in_array($exception->getStatusCode(), [404, 410], true)) {
                 return null;
             }
 

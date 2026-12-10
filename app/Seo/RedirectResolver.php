@@ -39,7 +39,7 @@ class RedirectResolver
      */
     public function resolve(string $path): ?array
     {
-        $first = Redirect::query()->active()->where('from_path', Redirect::normalisePath($path))->first();
+        $first = $this->findActive($path);
 
         if ($first === null) {
             return null;
@@ -54,22 +54,35 @@ class RedirectResolver
                 break;
             }
 
-            $normalised = Redirect::normalisePath($destination);
+            $next = $this->findActive($destination);
 
-            if (in_array($normalised, $seen, true)) {
+            if ($next === null || in_array($next->from_path, $seen, true)) {
                 break;
             }
 
-            $next = Redirect::query()->active()->where('from_path', $normalised)->value('to_url');
-
-            if ($next === null) {
-                break;
-            }
-
-            $seen[] = $normalised;
-            $destination = $next;
+            $seen[] = $next->from_path;
+            $destination = $next->to_url;
         }
 
         return [$first, Redirect::isSafeDestination($destination) ? $destination : '/'];
+    }
+
+    /**
+     * Browsers send spaces and non-ASCII characters percent-encoded (/our%20services) while editors
+     * type them plainly (/our services), so the decoded path is tried first and the path as sent second.
+     */
+    protected function findActive(string $path): ?Redirect
+    {
+        $candidates = array_unique([Redirect::normalisePath(rawurldecode($path)), Redirect::normalisePath($path)]);
+
+        foreach ($candidates as $candidate) {
+            $redirect = Redirect::query()->active()->where('from_path', $candidate)->first();
+
+            if ($redirect !== null) {
+                return $redirect;
+            }
+        }
+
+        return null;
     }
 }

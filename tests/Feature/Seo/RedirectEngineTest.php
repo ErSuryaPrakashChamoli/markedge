@@ -75,6 +75,26 @@ it('returns a 410 for archived slugs even when a redirect would match nothing', 
     $this->get('/services/retired')->assertStatus(410);
 });
 
+it('redirects archived records that have a manual redirect instead of returning 410', function () {
+    Service::factory()->archived()->create(['slug' => 'retired']);
+    Page::factory()->create(['slug' => 'old-terms', 'status' => 'archived']);
+    Redirect::factory()->create(['from_path' => '/services/retired', 'to_url' => '/services']);
+    Redirect::factory()->create(['from_path' => '/old-terms', 'to_url' => '/services']);
+
+    $this->get('/services/retired')->assertStatus(301)->assertRedirect('/services');
+    $this->get('/old-terms')->assertStatus(301)->assertRedirect('/services');
+});
+
+it('matches percent-encoded request paths against plainly typed and encoded source paths', function () {
+    Redirect::factory()->create(['from_path' => '/our services', 'to_url' => '/services']);
+    Redirect::factory()->create(['from_path' => '/café', 'to_url' => '/services']);
+    Redirect::factory()->create(['from_path' => '/old%20brochure', 'to_url' => '/products']);
+
+    $this->get('/our%20services')->assertStatus(301)->assertRedirect('/services');
+    $this->get('/caf%C3%A9')->assertStatus(301)->assertRedirect('/services');
+    $this->get('/old%20brochure')->assertStatus(301)->assertRedirect('/products');
+});
+
 it('never redirects POST requests or JSON clients', function () {
     Redirect::factory()->create(['from_path' => '/old-page', 'to_url' => '/services']);
 
