@@ -46,6 +46,9 @@ log "Caching and migrating (additive migrations only)"
 ( cd "$RELEASE" && $PHP artisan storage:link --force >/dev/null && $PHP artisan optimize --quiet )
 ( cd "$RELEASE" && $PHP artisan migrate --force --no-interaction )
 
+log "Giving readable names to uploads still stored under a random ID (does nothing once all are named)"
+( cd "$RELEASE" && $PHP artisan markedge:rename-id-files --no-interaction )
+
 log "Switching traffic"
 ln -sfn "$RELEASE" "$DEPLOY_ROOT/current_tmp" && mv -Tf "$DEPLOY_ROOT/current_tmp" "$CURRENT"
 [ -n "$FPM_RELOAD" ] && eval "$FPM_RELOAD"
