@@ -5,6 +5,7 @@ namespace App\Models\Concerns;
 use App\Enums\PublishStatus;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Shared publishing lifecycle: status + published_at, with the public scope
@@ -12,12 +13,37 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait Publishable
 {
+    public static function bootPublishable(): void
+    {
+        static::saving(function (Model $model): void {
+            $model->normalizePublication();
+        });
+    }
+
     public function initializePublishable(): void
     {
         $this->mergeCasts([
             'status' => PublishStatus::class,
             'published_at' => 'datetime',
         ]);
+    }
+
+    /**
+     * Keeps status and publish date consistent however the record is saved (form, API, import).
+     * Published without a date goes live now, as the form promises; Published with a future date
+     * becomes Scheduled, so the scheduler takes it live and refreshes the sitemap, search and caches.
+     */
+    public function normalizePublication(): void
+    {
+        if ($this->status !== PublishStatus::Published) {
+            return;
+        }
+
+        if ($this->published_at === null) {
+            $this->published_at = now();
+        } elseif ($this->published_at->isFuture()) {
+            $this->status = PublishStatus::Scheduled;
+        }
     }
 
     #[Scope]
